@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ring Me</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:Arial,system-ui;background:#0b1220;color:white;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+    .card{padding:24px;border-radius:12px;text-align:center;background:rgba(255,255,255,0.03)}
+    button{margin-top:12px;padding:10px 18px;border-radius:8px;border:0;background:#1f7aef;color:white;font-size:16px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Ring page</h2>
+    <p>Click the button once to allow sound (required).</p>
+    <button id="allow">Click to Enable Sound</button>
+    <audio id="bell" preload="auto">
+      <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg">
+      Your browser does not support the audio element.
+    </audio>
+    <script>
+      const btn = document.getElementById('allow');
+      const bell = document.getElementById('bell');
+
+      btn.addEventListener('click', async () => {
+        try {
+          // play a tiny silent sound to unlock audio autoplay in some browsers
+          await bell.play().catch(()=>{});
+          bell.currentTime = 0;
+          bell.pause();
+          btn.textContent = 'Sound Enabled — keep this tab open';
+        } catch(e) {
+          console.error(e);
+          btn.textContent = 'Enabled (might need manual click)';
+        }
+      });
+
+      // if the page is opened with ?ring=1 query, play the bell
+      function tryPlayOnLoad(){
+        const url = new URL(window.location);
+        if(url.searchParams.get('ring') === '1'){
+          // small attempt to play
+          bell.currentTime = 0;
+          bell.play().catch(()=>{ /* may fail if not enabled */ });
+        }
+      }
+      tryPlayOnLoad();
+      // also listen for visibility change (so if tab becomes visible it can play)
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ tryPlayOnLoad(); }});
+    </script>
+  </div>
+</body>
+</html>
